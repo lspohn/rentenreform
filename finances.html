@@ -1,6 +1,6 @@
 <section class="finance-section wrap" id="kosten" aria-labelledby="finance-title">
   <h2 class="section-title" id="finance-title">Finanzen der Rentenreform</h2>
-  <p class="section-intro">Beitragssätze, Rentenausgaben und Bundesmittel laut Referentenentwurf. Darunter lässt sich der Finanzierungsbedarf für zwei Änderungen der Ergänzungsfassung durchrechnen.</p>
+  <p class="section-intro">Die Zeitreihen zeigen die Modellrechnung des BMAS. Die <a href="#ergaenzungsrechnung">Teilrechnung zur Ergänzungsfassung</a> stellt zwei unserer Änderungen dem Referentenentwurf im selben Jahr gegenüber.</p>
 
   <div class="finance-heading">
     <h3>Modellrechnung des Referentenentwurfs</h3>
@@ -87,9 +87,9 @@
     </div>
   </details>
 
-  <div class="finance-scenario">
-    <h3>Teilrechnung für die Ergänzungsfassung {{SCENARIO_YEAR}}</h3>
-    <p>Die Teilrechnung kombiniert geringere Abschläge und den Rentenfreibetrag. Fallzahl, beitragspflichtiges Einkommen und Bundesanteil sind veränderbare Annahmen.</p>
+  <div class="finance-scenario" id="ergaenzungsrechnung">
+    <h3>Referentenentwurf und Ergänzungsfassung im Vergleich {{SCENARIO_YEAR}}</h3>
+    <p>Rechenbeispiel für geringere Abschläge und den Rentenfreibetrag. Die übrigen Änderungen der Ergänzungsfassung gehen in diese Teilrechnung nicht ein. Fallzahl, beitragspflichtiges Einkommen und Bundesanteil sind veränderbare Annahmen.</p>
     <form id="finance-form" hidden>
       <div class="finance-inputs">
         <label class="filter-label">Betroffene Renten mit zwölf Monatszahlungen<input name="cases" type="number" min="0" max="50000000" step="1" value="{{DEFAULT_CASES}}" required></label>
@@ -100,7 +100,19 @@
       </div>
       <p class="finance-error" role="status" hidden></p>
       <div id="finance-scenario-result" aria-live="polite">
-        <h4>Zusätzlich zu finanzieren · <output data-result="totalExtraSpending"></output> im Jahr</h4>
+        <div class="finance-table-container">
+          <table class="finance-table" aria-label="Modellwerte für {{SCENARIO_YEAR}}">
+            <thead><tr><th scope="col">Kennzahl</th><th scope="col">Referentenentwurf</th><th scope="col">Mit beiden Änderungen</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Umlagebeitrag, rechnerisch</th><td data-scenario-value="draftRate"></td><td data-scenario-value="revisedRate"></td></tr>
+              <tr><th scope="row">Rentenausgaben inkl. KVdR</th><td data-scenario-value="draftPensions"></td><td data-scenario-value="revisedPensions"></td></tr>
+              <tr><th scope="row">Bundesmittel an die Rentenversicherung ggü. geltendem Recht</th><td data-scenario-value="draftFederal"></td><td data-scenario-value="revisedFederal"></td></tr>
+              <tr><th scope="row">Mehrkosten des neuen Freibetrags in der Grundsicherung</th><td>0 Mio. €</td><td data-result="basicSecurity"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="finance-foot">Die rechte Spalte setzt auf der BMAS-Modellrechnung auf. Sie hält unter anderem Zuschüsse zur Krankenversicherung der Rentner (KVdR), Rücklagen und Rentenanpassungen konstant. Der Beitragssatz ist ein rechnerisches Äquivalent.</p>
+        <h4>Zusätzliche Finanzierung für beide Änderungen · <output data-result="totalExtraSpending"></output> im Jahr</h4>
         <div class="funding-chart" aria-label="Finanzierung der zusätzlichen Leistungen">
           <div class="funding-row">
             <span>Beiträge an die Rentenversicherung</span>

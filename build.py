@@ -163,8 +163,10 @@ class Edition:
             require(label in STATUS_IDS and label in self.data['status_legend'], f"Unbekannter Status: {label}")
         for example in self.data['examples']:
             ref = example['id']
-            require(ref in self.points and self.points[ref]['modules'], f'Einstiegsbeispiel ohne konkreten Vorschlag: {ref}')
-            require(all(example.get(key) for key in ('commission', 'draft', 'proposal', 'reason')), f'Unvollständiges Einstiegsbeispiel: {ref}')
+            require(ref in self.points, f'Einstiegsbeispiel ohne Prüfpunkt: {ref}')
+            require(all(example.get(key) for key in ('title', 'commission', 'draft', 'reason')), f'Unvollständiges Einstiegsbeispiel: {ref}')
+            if example.get('proposal'):
+                require(self.points[ref]['modules'], f'Einstiegsbeispiel ohne verknüpften Vorschlag: {ref}')
         for ref, module in self.modules.items():
             origin = module.get('origin', {})
             require(all(origin.get(key) for key in ('commission', 'contribution')), f'Herkunft des Formulierungsvorschlags unklar: {ref}')
@@ -311,13 +313,17 @@ class Edition:
     def examples_html(self):
         items = []
         for example in self.data['examples']:
+            ref = example['id']
+            proposal = example.get('proposal')
             lines = [
                 field('Kommission', escape(example['commission'])),
                 field('Referentenentwurf', escape(example['draft'])),
-                field('Ergänzungsfassung', escape(example['proposal'])),
                 field('Warum das wichtig ist', escape(example['reason'])),
             ]
-            items.append(f'<article class="example"><h3>{escape(example["title"])}</h3><dl>{"".join(lines)}</dl><a href="#{example["id"]}">Befund und Vorschlag ansehen</a></article>')
+            if proposal:
+                lines.append(field('Unser Vorschlag', escape(proposal)))
+            link = 'Befund und Vorschlag ansehen' if proposal else 'Befund ansehen'
+            items.append(f'<article class="example">{badge(self.points[ref]["status"])}<h3>{escape(example["title"])}</h3><dl>{"".join(lines)}</dl><a href="#{ref}">{link}</a></article>')
         return ''.join(items)
 
     def bar(self, label, count):

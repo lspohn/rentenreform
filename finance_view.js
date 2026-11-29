@@ -152,6 +152,17 @@
       if (!form.checkValidity()) throw new RangeError('Bitte die markierten Werte prüfen.');
       const assumptions = Object.fromEntries([...form.querySelectorAll('input')].map(input => [input.name, input.valueAsNumber]));
       const result = askFinance.fundingScenario(baseline, assumptions);
+      const scenarioValues = {
+        draftRate: fmt(baseline.rateDraft) + ' %',
+        revisedRate: smallRate.format(result.rateEquivalent) + ' %',
+        draftPensions: fmt(baseline.pensionDraft) + ' Mrd. €',
+        revisedPensions: fmt(baseline.pensionDraft + result.extraPensions / 1_000) + ' Mrd. €',
+        draftFederal: signed(baseline.federalDelta, formatter) + ' Mrd. €',
+        revisedFederal: signed(baseline.federalDelta + result.federalTransfer / 1_000, formatter) + ' Mrd. €',
+      };
+      for (const target of resultPanel.querySelectorAll('[data-scenario-value]')) {
+        target.textContent = scenarioValues[target.dataset.scenarioValue];
+      }
       for (const target of resultPanel.querySelectorAll('[data-result]')) {
         const key = target.dataset.result;
         target.textContent = key === 'ratePoints' ? points(result[key])
