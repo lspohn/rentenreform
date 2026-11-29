@@ -54,6 +54,8 @@ class ImprintTests(unittest.TestCase):
             with self.subTest(page=path):
                 self.assertIn('href="#impressum">Impressum</a>', html)
                 self.assertIn('<address>Beispiel &amp; Partner<br>Musterstraße 12</address>', html)
+                self.assertIn('href="#datenschutz">Datenschutz</a>', html)
+                self.assertIn('id="datenschutz" aria-labelledby="privacy-title"', html)
 
 
 if __name__ == '__main__':

@@ -511,6 +511,7 @@ class Edition:
         draft_location = self.sources.get('draft_location')
         imprint = os.environ.get('PAGES_IMPRESSUM', '').strip()
         imprint_address = '<br>'.join(escape(line) for line in imprint.splitlines())
+        privacy = (SECTIONS / 'datenschutz.html').read_text(encoding='utf-8') if imprint else ''
         ai_notice = 'Die Analysen, Texte und Formulierungsvorschläge des Projekts wurden mit generativer KI erstellt und bearbeitet.'
         values = {
             'DATE': german_date(self.publication_date),
@@ -544,10 +545,15 @@ class Edition:
             'IMPRINT': f'''
               <footer class="sources" id="impressum">
                 <div class="wrap">
+                  <nav class="legal-links" aria-label="Rechtliche Hinweise">
+                    <a href="#impressum">Impressum</a>
+                    <a href="#datenschutz">Datenschutz</a>
+                  </nav>
                   <h2>Impressum</h2>
                   <address>{imprint_address}</address>
                   <h3>KI-Transparenz</h3>
                   <p>{ai_notice} Amtliche Quellen sind als solche verlinkt.</p>
+                  {privacy}
                 </div>
               </footer>''' if imprint else '',
             'REVIEW_SUMMARY': f'<p class="review-summary">{escape(self.data["review_summary"])}</p>' if self.data.get('review_summary') else '',
@@ -632,7 +638,7 @@ def verify_pages(pages, base, public):
         markup = markup_by_page[file]
         for link in markup.anchors:
             parts = urlsplit(link)
-            if parts.scheme == 'https':
+            if parts.scheme in {'https', 'mailto'}:
                 continue
             require(not parts.scheme and not parts.netloc, f'Ungültiger Link in {file}: {link}')
             if not parts.path:
