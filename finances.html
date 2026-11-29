@@ -1,0 +1,147 @@
+<section class="finance-section wrap" id="kosten" aria-labelledby="finance-title">
+  <h2 class="section-title" id="finance-title">Finanzen der Rentenreform</h2>
+  <p class="section-intro">Beitragssätze, Rentenausgaben und Bundesmittel laut Referentenentwurf. Darunter lässt sich der Finanzierungsbedarf für zwei Änderungen der Ergänzungsfassung durchrechnen.</p>
+
+  <div class="finance-heading">
+    <h3>Modellrechnung des Referentenentwurfs</h3>
+    <label class="filter-label finance-year" hidden>Werte für das Jahr
+      <select id="finance-year">{{YEAR_OPTIONS}}</select>
+    </label>
+  </div>
+
+  <div class="finance-grid" id="finance-charts" hidden>
+    <article class="finance-plot" data-chart="rates">
+      <h4>Beitragssatz</h4>
+      <p class="finance-unit">Prozent der jeweiligen Bemessungsgrundlage</p>
+      <canvas class="finance-canvas" aria-hidden="true"></canvas>
+      <dl class="finance-values">
+        <div class="current-value"><dt>Umlage · geltendes Recht</dt><dd data-value="rateCurrent"></dd></div>
+        <div class="draft-value"><dt>Umlage · Referentenentwurf</dt><dd data-value="rateDraft"></dd></div>
+        <div class="capital-value"><dt>Umlage + Kapital · bei gleicher Basis</dt><dd data-value="rateWithCapital"></dd></div>
+      </dl>
+      <p class="finance-foot">Kapitalbeitrag im gewählten Jahr <span id="finance-capital-value"></span> nach § 323 Abs. 2 des Entwurfs. Die beitragspflichtige Basis soll durch weitere Regeln bestimmt werden.</p>
+    </article>
+
+    <article class="finance-plot" data-chart="pensions">
+      <div class="finance-plot-heading">
+        <h4>Rentenausgaben</h4>
+        <select id="pension-chart-mode" aria-label="Darstellung der Rentenausgaben">
+          <option value="absolute">Beträge</option>
+          <option value="difference">Differenz</option>
+        </select>
+      </div>
+      <p class="finance-unit">Allgemeine Rentenversicherung inkl. KVdR · Mrd. € nominal</p>
+      <canvas class="finance-canvas" aria-hidden="true"></canvas>
+      <dl class="finance-values">
+        <div class="current-value"><dt>Geltendes Recht</dt><dd data-value="pensionCurrent"></dd></div>
+        <div class="draft-value"><dt>Referentenentwurf</dt><dd data-value="pensionDraft"></dd></div>
+        <div><dt>Differenz</dt><dd data-value="pensionDelta"></dd></div>
+      </dl>
+      <p class="finance-foot">Das Vorblatt beziffert die Ausgaben der Umlagerente. Für Auszahlungen der Kapitalrente steht die Berechnung aus.</p>
+    </article>
+
+    <article class="finance-plot" data-chart="level">
+      <h4>Sicherungsniveau vor Steuern</h4>
+      <p class="finance-unit">Verfügbare Standardrente im Verhältnis zum verfügbaren Durchschnittsentgelt · Prozent</p>
+      <canvas class="finance-canvas" aria-hidden="true"></canvas>
+      <dl class="finance-values">
+        <div class="current-value"><dt>Geltendes Recht</dt><dd data-value="levelCurrent"></dd></div>
+        <div class="draft-value"><dt>Referentenentwurf</dt><dd data-value="levelDraft"></dd></div>
+      </dl>
+    </article>
+
+    <article class="finance-plot" data-chart="federal">
+      <h4>Bundesmittel an die Rentenversicherung</h4>
+      <p class="finance-unit">Ausgabenänderung gegenüber geltendem Recht · Mrd. € nominal</p>
+      <canvas class="finance-canvas" aria-hidden="true"></canvas>
+      <dl class="finance-values">
+        <div class="draft-value"><dt>Referentenentwurf</dt><dd data-value="federalDelta"></dd></div>
+      </dl>
+      <p class="finance-foot">Negative Werte zeigen geringere Bundesmittel. Dieselben Mittel sind eine Einnahme der Rentenversicherung.</p>
+    </article>
+  </div>
+
+  <details class="finance-details">
+    <summary>Zahlen und Quellen des Referentenentwurfs</summary>
+    <div class="finance-table-container">
+      <table class="finance-table">
+        <thead><tr>
+          <th scope="col">Jahr</th>
+          <th scope="col">Umlage geltendes Recht (%)</th>
+          <th scope="col">Umlage Entwurf (%)</th>
+          <th scope="col">Kapital Entwurf (%)</th>
+          <th scope="col">Ausgaben geltendes Recht (Mrd. €)</th>
+          <th scope="col">Ausgaben Entwurf (Mrd. €)</th>
+          <th scope="col">Niveau geltendes Recht (%)</th>
+          <th scope="col">Niveau Entwurf (%)</th>
+          <th scope="col">Bundesmittel Δ (Mrd. €)</th>
+        </tr></thead>
+        <tbody>{{FINANCE_ROWS}}</tbody>
+      </table>
+    </div>
+    <p class="finance-foot">Gezeigt werden die Stützjahre der Tabellen. Linien verbinden die veröffentlichten Stützpunkte.</p>
+    <p class="finance-foot">Bei Rentenausgaben 2028 und 2029 weichen die Tabellen im Vorblatt und in der Begründung voneinander ab. Verwendet werden {{SPENDING_FOREWORD}} Mrd. € aus dem Vorblatt. In der Begründung stehen {{SPENDING_JUSTIFICATION}} Mrd. €.</p>
+    <div class="compare-actions">
+      {{SOURCE_FOREWORD}} {{SOURCE_LONG_TERM}} {{SOURCE_FEDERAL}} {{SOURCE_CAPITAL}} {{SOURCE_JUSTIFICATION}}
+      <a href="https://www.gesetze-im-internet.de/sgb_6/__154a.html">Definition des Sicherungsniveaus</a>
+    </div>
+  </details>
+
+  <div class="finance-scenario">
+    <h3>Teilrechnung für die Ergänzungsfassung {{SCENARIO_YEAR}}</h3>
+    <p>Die Teilrechnung kombiniert geringere Abschläge und den Rentenfreibetrag. Fallzahl, beitragspflichtiges Einkommen und Bundesanteil sind veränderbare Annahmen.</p>
+    <form id="finance-form" hidden>
+      <div class="finance-inputs">
+        <label class="filter-label">Betroffene Renten mit zwölf Monatszahlungen<input name="cases" type="number" min="0" max="50000000" step="1" value="{{DEFAULT_CASES}}" required></label>
+        <label class="filter-label">Durchschnittliche Mehr-Bruttorente je Monat (€)<input name="extraMonthly" type="number" min="0" max="100000" step="0.01" value="{{DEFAULT_MONTHLY}}" required></label>
+        <label class="filter-label">Mehrzahlung Grundsicherung je Jahr (Mio. €)<input name="basicSecurity" type="number" min="0" max="100000" step="0.01" value="{{DEFAULT_BASIC}}" required></label>
+        <label class="filter-label">Angenommene beitragspflichtige Basis (Mrd. €)<input name="contributionBase" type="number" min="1" max="10000" step="0.1" value="{{DEFAULT_BASE}}" required></label>
+        <label class="filter-label">Bundesanteil an den zusätzlichen GRV-Ausgaben (%)<input name="federalShare" type="number" min="0" max="100" step="0.1" value="{{DEFAULT_SHARE}}" required></label>
+      </div>
+      <p class="finance-error" role="status" hidden></p>
+      <div id="finance-scenario-result" aria-live="polite">
+        <h4>Zusätzlich zu finanzieren · <output data-result="totalExtraSpending"></output> im Jahr</h4>
+        <div class="funding-chart" aria-label="Finanzierung der zusätzlichen Leistungen">
+          <div class="funding-row">
+            <span>Beiträge an die Rentenversicherung</span>
+            <span class="funding-track" aria-hidden="true"><i data-bar="extraContributions"></i></span>
+            <output data-result="extraContributions"></output>
+          </div>
+          <div class="funding-row">
+            <span>Ausgaben des Bundes</span>
+            <span class="funding-track funding-federal" aria-hidden="true"><i data-bar="extraFederalSpending"></i></span>
+            <output data-result="extraFederalSpending"></output>
+          </div>
+        </div>
+        <p class="finance-rate">Rechnerischer Mehrbedarf im Umlagebeitrag <output data-result="ratePoints"></output></p>
+        <details class="finance-details">
+          <summary>Herleitung der Teilrechnung</summary>
+          <div class="finance-table-container">
+            <table class="finance-table finance-formula">
+              <thead><tr><th scope="col">Posten</th><th scope="col">Rechnung</th><th scope="col">Ergebnis</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Zusätzliche Bruttorenten</th><td data-formula="pensions"></td><td data-result="extraPensions"></td></tr>
+                <tr><th scope="row">Zusätzliche Grundsicherung</th><td>Ansatz für das Jahr</td><td data-result="basicSecurity"></td></tr>
+                <tr><th scope="row">Zahlung des Bundes an die GRV</th><td data-formula="transfer"></td><td data-result="federalTransfer"></td></tr>
+                <tr><th scope="row">Zusätzliche Beiträge</th><td>Zusätzliche Bruttorenten abzüglich Bundeszahlung</td><td data-result="extraContributions"></td></tr>
+                <tr><th scope="row">Rechnerischer Mehrbedarf</th><td data-formula="rate"></td><td data-result="ratePoints"></td></tr>
+                <tr><th scope="row">Erfasste Bundesposten ggü. geltendem Recht</th><td data-formula="federal"></td><td data-result="federalVsCurrent"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="finance-foot">Die 36 € im Beispiel ergeben sich aus 1.500 € Bruttorente vor Abschlag × 24 Monate × 0,001. Fallzahl und Beitragsbasis sind Beispielwerte. Die zusätzliche Grundsicherung von 500 Mio. € verwendet den Kommissionsbenchmark für den damaligen Leistungsbestand oberhalb der Regelaltersgrenze als Startwert.</p>
+          <p class="finance-foot">Das Szenario hält Beiträge aus anderen Quellen, Rücklagen und Rentenanpassung fest. Zusätzliche KVdR-Zuschüsse und Folgewirkungen auf andere Transfers brauchen eigene Modellwerte.</p>
+          <p class="finance-foot">Die Bundeszahlung verschiebt die Finanzierung der Bruttorenten. In der Summe zusätzlicher Leistungen zählen die Bruttorenten und die Grundsicherung je einmal.</p>
+          <div class="compare-actions"><a href="#F-01">Abschläge (F-01)</a> <a href="#ARM19">Freibetrag (ARM19)</a> {{SOURCE_REPORT}} <a href="https://www.gesetze-im-internet.de/sgb_12/__46a.html">Bundeserstattung nach § 46a SGB XII</a></div>
+        </details>
+      </div>
+    </form>
+    <noscript><p class="finance-foot">Für das interaktive Finanzierungsszenario ist JavaScript erforderlich.</p></noscript>
+  </div>
+
+  <details class="finance-details">
+    <summary>Was die Gesamtrechnung noch braucht</summary>
+    <p class="finance-foot">Der Entwurf beziffert für die Grundsicherung für Arbeitsuchende zusätzlich rund 118 Mio. € jährlich beim Bund und 2 Mio. € bei den Kommunen. Diese Posten stehen neben den in der Kurve gezeigten Bundesmitteln an die Rentenversicherung. {{SOURCE_OTHER}}</p>
+    <p class="finance-foot">Für eine Paketprojektion braucht es Daten zu Rentenzugängen, beitragspflichtigen Einkommen und Leistungsansprüchen. Für Mini- und Midijobs sowie Selbstständige müssen Beitragsänderungen und spätere Ansprüche gemeinsam gerechnet werden. Hinzu kommen Rentenanpassung, Bundesmittel, Rücklagen, KVdR und die noch auszugestaltenden Kapitalrentenleistungen.</p>
+  </details>
+</section>

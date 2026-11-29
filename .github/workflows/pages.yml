@@ -1,0 +1,51 @@
+name: Prüfmatrix und GitHub Pages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ask-pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Website-Quellen auschecken
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Website bauen und Fassungen, Fundstellen und Links prüfen
+        env:
+          PAGES_IMPRESSUM: ${{ vars.PAGES_IMPRESSUM }}
+        run: |
+          node --test test_cost_model.js test_finance_model.js
+          python3 -m unittest
+          python3 build.py
+      - name: Ausschließlich die gebaute Website bereitstellen
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_IMPRESSUM != ''
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PAGES_IMPRESSUM != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pages aktualisieren
+        id: deployment
+        uses: actions/deploy-pages@v4

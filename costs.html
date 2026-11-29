@@ -1,0 +1,85 @@
+<section class="cost-section wrap" id="kosten-einzelfaelle" aria-labelledby="cost-title">
+  <h2 class="section-title" id="cost-title">Einzelfallrechner</h2>
+  <details class="catalog-panel">
+    <summary>Rechnung für die einzelne Person öffnen</summary>
+    <div class="catalog-content">
+  <p class="section-intro">Referentenentwurf und ASK-Ergänzungsfassung im selben Modellfall. Das Jahresszenario rechnet mit zwölf gleichen Zahlungen je Fall.</p>
+  <noscript><p class="section-intro">Mit JavaScript lassen sich die Beispiele durchrechnen.</p></noscript>
+
+  <details class="compare-card" open>
+    <summary>Rentenfreibetrag in der Grundsicherung</summary>
+    <div class="compare-body">
+      <p>Die Ergänzungsfassung schlägt ab 2029 einen Freibetrag von 20 Prozent der gesetzlichen Bruttorente vor, höchstens zwei Drittel der Regelbedarfsstufe 1. Der Referentenentwurf lässt die Freibeträge unverändert. Ist der bestehende Freibetrag höher, gilt er weiter.</p>
+      <form class="cost-form" id="arm19-calculator" hidden>
+        <div class="cost-inputs">
+          <label class="filter-label">Monatlicher Bedarf inkl. Wohnen (€)<input type="number" name="need" min="0" max="100000" step="0.01" value="1100" required></label>
+          <label class="filter-label">Gesetzliche Bruttorente pro Monat (€)<input type="number" name="gross" min="0" max="100000" step="0.01" value="850" required></label>
+          <label class="filter-label">Abzüge von der Rente pro Monat (€)<input type="number" name="deductions" min="0" max="100000" step="0.01" value="90" required></label>
+          <label class="filter-label">Übriges anrechenbares Einkommen pro Monat (€)<input type="number" name="other" min="0" max="100000" step="0.01" value="0" required></label>
+          <label class="filter-label">Regelbedarfsstufe 1 (€, Startwert 2026)<input type="number" name="standard" min="0.01" max="100000" step="0.01" value="563" required></label>
+          <label class="filter-label">Gleichartige Fälle im Jahresszenario<input type="number" name="cases" min="1" max="10000000" step="1" value="1" required></label>
+        </div>
+        <label class="cost-check"><input type="checkbox" name="existing"> Bestehender Freibetrag für diese Rente (mindestens 33 Jahre Grundrentenzeiten oder vergleichbare Zeiten)</label>
+        <p class="cost-error" role="status" hidden></p>
+        <dl class="cost-results" aria-live="polite">
+          <div><dt>Referentenentwurf</dt><dd><span data-result="draft"></span><small>Grundsicherung pro Monat, Freibetrag <span data-result="existingAllowance"></span></small></dd></div>
+          <div><dt>Ergänzungsfassung</dt><dd><span data-result="proposal"></span><small>Grundsicherung pro Monat, Freibetrag <span data-result="proposalAllowance"></span></small></dd></div>
+          <div><dt>Mehrleistung pro Monat</dt><dd><span data-result="delta"></span><small>je Fall</small></dd></div>
+          <div><dt>Jahresszenario</dt><dd><span data-result="annual"></span><small data-result="cases"></small></dd></div>
+        </dl>
+        <p class="section-intro" data-result="note" role="status" hidden></p>
+      </form>
+      <details class="cost-method">
+        <summary>Rechenweg und Quellen</summary>
+        <p>Einpersonenfall in der Grundsicherung im Alter und bei Erwerbsminderung mit einer gesetzlichen Rente. Zugang, Bedarf und übriges Einkommen sind in beiden Fassungen gleich. Art. 13 des Entwurfs ändert nur §§ 41 und 44 SGB XII. Andere Einkünfte gehen nach ihren Abzügen und Freibeträgen ein. Rentenanteile mit Freibetrag nach § 82 Abs. 4 SGB XII sind ausgeklammert. Als Startwert dient die Regelbedarfsstufe 1 von 2026 (563 €). Das BMAS kündigt einen Freibetrag im Rahmen des einheitlichen Sozialleistungssystems an. Die Rechnung nutzt den vorliegenden Normtext.</p>
+        <p>Der bestehende Freibetrag beträgt bis zu 100 € plus 30 Prozent der darüber liegenden Bruttorente, begrenzt auf die Hälfte der Regelbedarfsstufe 1. Der neue Freibetrag ist zusätzlich auf die Rente nach Abzügen begrenzt. Treffen beide zu, zählt nur der höhere. Die Grundsicherung ist der ungedeckte Bedarf, mindestens 0 €. Entsteht der Anspruch erst durch den Freibetrag, kann die Mehrleistung deshalb kleiner sein als der Freibetrag. Das Modell rundet kaufmännisch auf Cent.</p>
+        <p>Wie sich ein bestehender Freibetrag oberhalb der bereinigten Rente auf andere Einkünfte auswirkt, bleibt offen.</p>
+        <p>Das Jahresszenario multipliziert die monatliche Mehrleistung mit zwölf gleichen Zahlungen und der eingegebenen, konstanten Fallzahl. Es beziffert die zusätzlichen Grundsicherungszahlungen nach SGB XII. Verwaltungskosten und weitere Transferwirkungen brauchen eine eigene Rechnung.</p>
+        <p>Die Kommission nennt rund 500 Mio. € jährlich für 20 Prozent bis zu dieser Obergrenze im damaligen Leistungsbestand oberhalb der Regelaltersgrenze. Für eine Kostenschätzung der Ergänzungsfassung müssen neue Ansprüche und Wechselwirkungen mit anderen Transfers berücksichtigt werden.</p>
+        <div class="compare-actions">
+          <a href="#ARM19">Formulierungsvorschlag</a>
+          {{DRAFT_ARM19}}
+          {{REPORT_ARM19}}
+          {{FACTSHEET_ARM19}}
+          <a href="https://www.gesetze-im-internet.de/sgb_12/__82a.html">§ 82a SGB XII</a>
+          <a href="https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2025/fortschreibung-regelbedarfe-sozialhilfe-und-buergergeld.html">Regelbedarfe 2026</a>
+        </div>
+      </details>
+    </div>
+  </details>
+
+  <details class="compare-card">
+    <summary>Abschläge bei vorzeitiger Altersrente</summary>
+    <div class="compare-body">
+      <p>Der Entwurf sieht für bestimmte langjährig Versicherte bei früherem Rentenbeginn 0,4 Prozent Abschlag pro Monat vor. Die Ergänzungsfassung bleibt zunächst bei 0,3 Prozent.</p>
+      <form class="cost-form" id="f01-calculator" hidden>
+        <div class="cost-inputs">
+          <label class="filter-label">Bruttorente vor Abschlag pro Monat (€)<input type="number" name="gross" min="0" max="100000" step="0.01" value="1500" required></label>
+          <label class="filter-label">Monate vorzeitiger Bezug (0 bis 48)<input type="number" name="months" min="0" max="48" step="1" value="24" required></label>
+          <label class="filter-label">Gleichartige Fälle im Jahresszenario<input type="number" name="cases" min="1" max="10000000" step="1" value="1" required></label>
+        </div>
+        <label class="cost-check"><input type="checkbox" name="higher" checked> Der Fall fällt unter den 0,4-Prozent-Satz des Entwurfs</label>
+        <p class="cost-error" role="status" hidden></p>
+        <dl class="cost-results" aria-live="polite">
+          <div><dt>Referentenentwurf</dt><dd><span data-result="draft"></span><small>Bruttorente pro Monat, Abschlag <span data-result="draftCut"></span></small></dd></div>
+          <div><dt>Ergänzungsfassung</dt><dd><span data-result="proposal"></span><small>Bruttorente pro Monat, Abschlag <span data-result="proposalCut"></span></small></dd></div>
+          <div><dt>Mehr Bruttorente pro Monat</dt><dd><span data-result="delta"></span><small>je Fall</small></dd></div>
+          <div><dt>Jahresszenario</dt><dd><span data-result="annual"></span><small data-result="cases"></small></dd></div>
+        </dl>
+        <p class="section-intro" data-result="note" role="status" hidden></p>
+      </form>
+      <details class="cost-method">
+        <summary>Rechenweg und Quellen</summary>
+        <p>Der Entwurf sieht 0,4 Prozent ab 1. Juli 2028 für nach dem 30. Juni 1965 geborene langjährig Versicherte vor. Für bestimmte vor 1972 Geborene greift Übergangsschutz mit 0,3 Prozent (§ 264d SGB VI im Entwurf).</p>
+        <p>Der Abschlag ergibt sich aus der Zahl der Monate mal Abschlagssatz. Beide Varianten gehen vom selben Rentenbeginn und derselben Bruttorente mit einheitlichem Zugangsfaktor aus. Die Beträge sind kaufmännisch auf Cent gerundet.</p>
+        <div class="compare-actions">
+          <a href="#F-01">Formulierungsvorschlag</a>
+          {{DRAFT_F01}}
+          <a href="https://www.gesetze-im-internet.de/sgb_6/__77.html">§ 77 SGB VI</a>
+        </div>
+      </details>
+    </div>
+  </details>
+    </div>
+  </details>
+</section>
