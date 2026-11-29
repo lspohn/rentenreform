@@ -1,6 +1,18 @@
 # Rentenpaket im Abgleich
 
-Die Einführung zeigt den Zweck des Projekts und drei Beispiele. Die Prüfmatrix enthält eine suchbare Tabelle mit stabilen ASK-IDs und Links zu den Detailkarten. Finanzen, Formulierungen und Quellen haben eigene Seiten. Frühere Direktlinks von der Startseite werden zur passenden Seite weitergeleitet.
+[**Website öffnen**](https://renten-reformpaket.de/) · [Prüfmatrix](https://renten-reformpaket.de/pruefmatrix.html) · [Befund oder Korrektur melden](https://github.com/lspohn/rentenreform/issues/new)
+
+Die Bundesregierung hatte angekündigt, die Empfehlungen der Alterssicherungskommission als Gesamtpaket umzusetzen. Dieses unabhängige Projekt macht überprüfbar, welche Empfehlungen der erste Referentenentwurf übernimmt, wo er abweicht und welche Punkte offenbleiben. [Antwort der Bundesregierung, BT-Drs. 21/7990, S. 2](https://dserver.bundestag.de/btd/21/079/2107990.pdf#page=2)
+
+**Geprüfter Stand** ist der BMAS-Referentenentwurf vom 27. November 2026, 09:03 Uhr. Die Website zeigt 111 gesetzlich relevante Prüfpunkte aus 28 der insgesamt 33 Kommissionsempfehlungen. Die Prüfkarten führen zu den Fundstellen. Die Formulierungshilfe erklärt den Bezug zur Kommission und kennzeichnet die eigenen Vorschläge. Die Texte wurden mit generativer KI erarbeitet. Die fachjuristische Freigabe der Formulierungsvorschläge steht aus. [Quellen und Fassungen](https://renten-reformpaket.de/quellen.html)
+
+Die eigenen Texte, kuratierten Daten und der Code sind als Gemeingut freigegeben. [Lizenz CC0 1.0](LICENSE)
+
+## Mitwirken
+
+- **Einen Befund korrigieren.** Öffne ein [Issue](https://github.com/lspohn/rentenreform/issues/new) mit der ASK-ID oder dem Direktlink, der Fundstelle und einer kurzen Erklärung.
+- **Eine Regelung oder Rechnung ergänzen.** Gib den konkreten Änderungsvorschlag oder Rechenweg an. Nenne die Quelle und kennzeichne eigene Annahmen und offene Entscheidungen.
+- **Eine Änderung am Repository beitragen.** Die Entwurfsdaten stehen in [`data/`](data/), die Seitenvorlagen in [`seiten/`](seiten/) und der Build in [`build.py`](build.py). Änderungen kannst du per Pull Request einreichen.
 
 ## Lokal bauen
 
