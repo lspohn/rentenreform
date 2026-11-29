@@ -1,0 +1,21 @@
+  <section class="sources" id="quellen" aria-labelledby="sources-title">
+    <div class="wrap">
+      <h1 class="section-title" id="sources-title">Quellen, Methode und Versionen</h1>
+      <div class="source-links">{{SOURCE_LINKS}}</div>
+      <p>ASK-Ergänzungsfassung {{VERSION}} vom {{DATE}} · Bearbeitungsstand des Referentenentwurfs {{DRAFT_TIMESTAMP}}.</p>
+      {{DRAFT_LOCATION}}
+      {{VERSIONS}}
+      <details class="method">
+        <summary>Prüfsumme des Referentenentwurfs</summary>
+        <p>SHA-256 <span class="hash">{{DRAFT_HASH}}</span></p>
+      </details>
+      <details class="method">
+        <summary>Prüfmethode und Einordnung</summary>
+        {{METHOD}}
+      </details>
+      <details class="method">
+        <summary>Bedeutung der Status</summary>
+        <dl>{{LEGEND}}</dl>
+      </details>
+    </div>
+  </section>

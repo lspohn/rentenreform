@@ -1,6 +1,46 @@
 <section class="finance-section wrap" id="kosten" aria-labelledby="finance-title">
-  <h2 class="section-title" id="finance-title">Finanzen der Rentenreform</h2>
-  <p class="section-intro">Die Zeitreihen zeigen die Modellrechnung des BMAS. Die <a href="#ergaenzungsrechnung">Teilrechnung zur Ergänzungsfassung</a> stellt zwei unserer Änderungen dem Referentenentwurf im selben Jahr gegenüber.</p>
+  <h1 class="section-title" id="finance-title">Finanzen der Rentenreform</h1>
+  <p class="section-intro">Die Zeitreihen zeigen die Modellrechnung des BMAS. Im <a href="#paketszenario">Paketszenario</a> lassen sich eigene Annahmen für alle Formulierungsvorschläge zusammenrechnen. Die <a href="#ergaenzungsrechnung">Teilrechnung</a> zeigt den Rechenweg für zwei Änderungen.</p>
+
+  <details class="finance-details" id="finanzmethodik">
+    <summary>Methodik und Datengrundlagen</summary>
+    <ol>
+      <li>Als Basis dient der Referentenentwurf. Für jedes Modul wird im gleichen Kalenderjahr nur die Differenz gegenüber dieser Basis angesetzt. Maßgeblich sind Inkrafttreten, Übergangsregeln und tatsächliche Inanspruchnahme.</li>
+      <li>Renten- und Transferausgaben lassen sich grob aus Fallzahl × Jahresbetrag ableiten. Für Beiträge braucht es die zusätzlich oder anders versicherten Einkommen und die jeweiligen Beitragssätze. Einnahmen von Bund, Ländern und Kommunen, etwa aus Steuern, werden als negative Nettoausgaben eingetragen.</li>
+      <li>Wechselwirkungen gemeinsam schätzen. Änderungen an Mini- und Midijobs können etwa gleichzeitig Beiträge, Steuern und Grundsicherung betreffen. Bei mehreren Modulen für denselben Personenkreis darf ein Effekt nur einmal eingehen. Transfers vom Bund an die GRV erhöhen den Bundesaufwand und senken den Finanzierungsbedarf der GRV in gleicher Höhe.</li>
+      <li>Für eine Bandbreite die Rechnung mit günstigen, mittleren und ungünstigen Annahmen wiederholen. Fehlende Daten bleiben offen. Für eine Langfristprojektion braucht es zusätzlich die Entwicklung der Beschäftigung, spätere Rentenansprüche, Rentenanpassungen, Rücklagen und Leistungen der Kapitalrente.</li>
+    </ol>
+    <p class="finance-foot">Die BMAS-Zeitreihen und die Teilrechnung verwenden verlinkte Ausgangswerte. Das Paketszenario addiert Eingaben für ein Jahr. Offene politische Entscheidungen und Wechselwirkungen sind nur enthalten, soweit sie in diesen Eingaben berücksichtigt werden.</p>
+  </details>
+
+  <section class="finance-scenario" id="paketszenario" aria-labelledby="package-title">
+    <h2 id="package-title">Szenario für das ganze Paket {{SCENARIO_YEAR}}</h2>
+    <p>Trage Änderungen gegenüber dem Referentenentwurf in Mio. € pro Jahr ein. Eine Null bedeutet, dass du für diesen Posten keine Änderung ansetzt. Leere Felder gelten als offen.</p>
+    <form id="package-form" hidden>
+      <p id="package-coverage" role="status"></p>
+      <dl class="package-results" aria-label="Summe der erfassten Änderungen" aria-live="polite">
+        <div><dt>Ausgaben der GRV</dt><dd><output data-package-result="pensions">—</output></dd></div>
+        <div><dt>Beitragseinnahmen der GRV</dt><dd><output data-package-result="contributions">—</output></dd></div>
+        <div><dt>Finanzierungsbedarf der GRV</dt><dd><output data-package-result="gap">—</output></dd></div>
+        <div><dt>Nettoausgaben des Bundes</dt><dd><output data-package-result="federal">—</output></dd></div>
+        <div><dt>Nettoausgaben der Länder und Kommunen</dt><dd><output data-package-result="regional">—</output></dd></div>
+        <div><dt>Finanzierungsbedarf insgesamt</dt><dd><output data-package-result="total">—</output></dd></div>
+      </dl>
+      <details class="finance-details">
+        <summary>Annahmen je Formulierungsvorschlag eingeben</summary>
+        <p class="finance-foot">GRV-Beiträge bei unverändertem Satz eintragen. Die Bundesmittel an die GRV haben eine eigene Spalte. Positive Nettoausgaben bedeuten eine Mehrbelastung.</p>
+        <button type="button" class="outline-button" id="package-import">Zwei Beispielwerte aus der Teilrechnung übernehmen</button>
+        <p id="package-import-status" role="status"></p>
+        <div class="finance-table-container">
+          <table class="finance-table package-table" aria-label="Annahmen pro Modul in Millionen Euro">
+            <thead><tr><th scope="col">Formulierungsvorschlag</th><th scope="col">GRV-Ausgaben</th><th scope="col">GRV-Beiträge</th><th scope="col">Bundesmittel an die GRV</th><th scope="col">Übriger Bund netto</th><th scope="col">Länder und Kommunen netto</th></tr></thead>
+            <tbody>{{PACKAGE_ROWS}}</tbody>
+          </table>
+        </div>
+      </details>
+    </form>
+    <noscript><p class="finance-foot">Für das interaktive Paketszenario ist JavaScript erforderlich.</p></noscript>
+  </section>
 
   <div class="finance-heading">
     <h3>Modellrechnung des Referentenentwurfs</h3>
@@ -152,8 +192,7 @@
   </div>
 
   <details class="finance-details">
-    <summary>Was die Gesamtrechnung noch braucht</summary>
+    <summary>Weitere Finanzposten im Referentenentwurf</summary>
     <p class="finance-foot">Der Entwurf beziffert für die Grundsicherung für Arbeitsuchende zusätzlich rund 118 Mio. € jährlich beim Bund und 2 Mio. € bei den Kommunen. Diese Posten stehen neben den in der Kurve gezeigten Bundesmitteln an die Rentenversicherung. {{SOURCE_OTHER}}</p>
-    <p class="finance-foot">Für eine Paketprojektion braucht es Daten zu Rentenzugängen, beitragspflichtigen Einkommen und Leistungsansprüchen. Für Mini- und Midijobs sowie Selbstständige müssen Beitragsänderungen und spätere Ansprüche gemeinsam gerechnet werden. Hinzu kommen Rentenanpassung, Bundesmittel, Rücklagen, KVdR und die noch auszugestaltenden Kapitalrentenleistungen.</p>
   </details>
 </section>

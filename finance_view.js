@@ -146,12 +146,13 @@
   const form = document.querySelector('#finance-form');
   const resultPanel = form.querySelector('#finance-scenario-result');
   const error = form.querySelector('.finance-error');
+  const assumptions = () => Object.fromEntries([...form.querySelectorAll('input')].map(input => [input.name, input.valueAsNumber]));
 
   function scenario() {
     try {
       if (!form.checkValidity()) throw new RangeError('Bitte die markierten Werte prüfen.');
-      const assumptions = Object.fromEntries([...form.querySelectorAll('input')].map(input => [input.name, input.valueAsNumber]));
-      const result = askFinance.fundingScenario(baseline, assumptions);
+      const inputs = assumptions();
+      const result = askFinance.fundingScenario(baseline, inputs);
       const scenarioValues = {
         draftRate: fmt(baseline.rateDraft) + ' %',
         revisedRate: smallRate.format(result.rateEquivalent) + ' %',
@@ -174,9 +175,9 @@
       }
 
       const expressions = {
-        pensions: `${fmt(assumptions.cases)} × ${fmt(assumptions.extraMonthly)} € × 12`,
-        transfer: `${fmt(assumptions.federalShare)} % von ${million(result.extraPensions)}`,
-        rate: `${million(result.extraContributions)} ÷ (${fmt(assumptions.contributionBase)} × 1.000 Mio. €) × 100`,
+        pensions: `${fmt(inputs.cases)} × ${fmt(inputs.extraMonthly)} € × 12`,
+        transfer: `${fmt(inputs.federalShare)} % von ${million(result.extraPensions)}`,
+        rate: `${million(result.extraContributions)} ÷ (${fmt(inputs.contributionBase)} × 1.000 Mio. €) × 100`,
         federal: `${signed(baseline.federalDelta, decimal)} Mrd. € (Bundesmittel laut Entwurf) + ${million(result.extraFederalSpending)}`,
       };
       for (const target of resultPanel.querySelectorAll('[data-formula]')) {
@@ -196,4 +197,44 @@
   form.addEventListener('submit', event => event.preventDefault());
   form.hidden = false;
   scenario();
+
+  const packageForm = document.querySelector('#package-form');
+  if (!packageForm) return;
+  const rows = [...packageForm.querySelectorAll('[data-module]')];
+  const coverage = document.querySelector('#package-coverage');
+  const importButton = document.querySelector('#package-import');
+  const importStatus = document.querySelector('#package-import-status');
+
+  function showPackage() {
+    const result = askFinance.packageScenario(rows.map(row => Object.fromEntries(
+      [...row.querySelectorAll('input')].map(input => [input.dataset.field, input.valueAsNumber]),
+    )));
+    coverage.textContent = `${result.complete} von ${rows.length} Modulen vollständig erfasst. Die Summe enthält die eingetragenen Werte.`;
+    for (const output of packageForm.querySelectorAll('[data-package-result]')) {
+      output.textContent = result.entered ? signed(result[output.dataset.packageResult], formatter) + ' Mio. €' : '—';
+    }
+  }
+
+  const pensionRow = rows.find(row => row.dataset.module === 'F-01');
+  const allowanceRow = rows.find(row => row.dataset.module === 'ARM19');
+  importButton.hidden = !(pensionRow && allowanceRow);
+  importButton.addEventListener('click', () => {
+    try {
+      if (!form.checkValidity()) throw new RangeError();
+      const result = askFinance.fundingScenario(baseline, assumptions());
+      const pensions = { pensions: result.extraPensions, transfer: result.federalTransfer };
+      const allowance = { federal: result.basicSecurity };
+      for (const [row, values] of [[pensionRow, pensions], [allowanceRow, allowance]]) {
+        for (const input of row.querySelectorAll('input')) input.value = values[input.dataset.field] ?? 0;
+      }
+      importStatus.textContent = 'Die Beispielwerte für Abschläge und Freibetrag wurden übernommen.';
+      showPackage();
+    } catch {
+      importStatus.textContent = 'Bitte zuerst die Eingaben der Teilrechnung prüfen.';
+    }
+  });
+  packageForm.addEventListener('input', showPackage);
+  packageForm.addEventListener('submit', event => event.preventDefault());
+  packageForm.hidden = false;
+  showPackage();
 })();

@@ -1,0 +1,64 @@
+  <section class="overview wrap" id="uebersicht" aria-labelledby="overview-title">
+    <h1 class="section-title" id="overview-title">Tabellarische Übersicht</h1>
+    <p class="section-intro">Die Tabelle zeigt den Stand im Entwurf. Jeder Prüfpunkt öffnet seine Detailkarte mit Fundstellen, Bewertung und Handlungsbedarf.</p>
+    <details class="catalog-panel" id="overview-panel" open>
+      <summary>Tabelle mit {{POINT_COUNT}} Prüfpunkten öffnen</summary>
+      <div class="catalog-content">
+        <div class="filters overview-controls" id="overview-controls" hidden>
+          <label class="filter-label" for="overview-search">Stichwort oder Prüf-ID
+            <input type="search" id="overview-search" placeholder="z. B. Abschläge oder ASK-09.01" autocomplete="off">
+          </label>
+          <label class="filter-label" for="overview-status">Status im Entwurf
+            <select id="overview-status"><option value="">Alle Status</option>{{STATUS_OPTIONS}}</select>
+          </label>
+        </div>
+        <div class="results" id="overview-results" hidden>
+          <p id="overview-count" role="status">{{POINT_COUNT}} Prüfpunkte</p>
+          <button type="button" id="overview-reset" class="reset" hidden>Filter zurücksetzen</button>
+        </div>
+        <p id="overview-empty" class="empty" hidden>Keine Prüfpunkte zu dieser Auswahl gefunden.</p>
+        <div class="overview-scroll">
+          <table class="overview-table" aria-labelledby="overview-title">
+            <thead><tr><th scope="col">Prüfpunkt</th><th scope="col">Stand im Entwurf</th></tr></thead>
+            {{OVERVIEW_ROWS}}
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="catalog wrap" id="pruefpunkte" aria-labelledby="catalog-title">
+    <h2 id="catalog-title">Gesetzliche Prüfpunkte</h2>
+    <p class="note">{{POINT_COUNT}} gesetzlich relevante Prüfpunkte aus {{REC_COUNT}} Empfehlungen.</p>
+    <details class="catalog-panel" id="catalog-panel">
+      <summary>Prüfmatrix öffnen</summary>
+      <div class="catalog-content">
+        <details class="status-panel">
+          <summary>Statusverteilung ansehen</summary>
+          <div class="chart">
+            <h2>Prüfpunkte nach Status</h2>
+            <p id="chart-hint">Verteilung der angezeigten Prüfpunkte</p>
+            <div class="bars" role="group" aria-labelledby="chart-hint">{{BARS}}</div>
+          </div>
+        </details>
+    <div class="filters" id="filters" hidden>
+      <label class="filter-label" for="search">Stichwort oder Prüf-ID
+        <input type="search" id="search" placeholder="z. B. Grundsicherung oder ASK-19.01" autocomplete="off">
+      </label>
+      <label class="filter-label" for="status">Status des Prüfpunkts
+        <select id="status"><option value="">Alle Status</option>{{STATUS_OPTIONS}}</select>
+      </label>
+      <label class="filter-label" for="recommendation">Empfehlung
+        <select id="recommendation"><option value="">Alle Empfehlungen</option>{{REC_OPTIONS}}</select>
+      </label>
+    </div>
+    <noscript><p class="noscript">Mit JavaScript stehen zusätzlich Suche und Filter zur Verfügung.</p></noscript>
+    <div class="results">
+      <p id="result-count" role="status">{{POINT_COUNT}} Prüfpunkte in {{REC_COUNT}} Empfehlungen</p>
+      <button id="reset" class="reset" type="button" hidden>Filter zurücksetzen</button>
+    </div>
+    <p id="empty" class="empty" hidden>Keine Prüfpunkte zu dieser Auswahl gefunden.</p>
+    {{GROUPS}}
+      </div>
+    </details>
+  </section>

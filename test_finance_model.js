@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { fundingScenario } = require('./finance_model');
+const { fundingScenario, packageScenario } = require('./finance_model');
 
 const baseline = { rateDraft: 19.9, federalDelta: -2.1 };
 const assumptions = {
@@ -13,6 +13,19 @@ const closeTo = (actual, expected) => assert.ok(
   Math.abs(actual - expected) <= 1e-9 * Math.max(1, Math.abs(expected)), [actual, expected].join(' ≠ '),
 );
 const inputError = 'Bitte die Eingaben für das Finanzierungsszenario prüfen.';
+
+test('the package reports partial coverage and counts a federal transfer once', () => {
+  const result = packageScenario([
+    { pensions: 100, contributions: 20, transfer: 30, federal: 5, regional: -2 },
+    { federal: 12 },
+    {},
+  ]);
+  assert.equal(result.complete, 1);
+  assert.equal(result.entered, 6);
+  assert.equal(result.gap, 50);
+  assert.equal(result.federal, 47);
+  assert.equal(result.total, 95);
+});
 
 test('separates pension payments, basic security and the contribution-rate equivalent', () => {
   const result = fundingScenario(baseline, assumptions);

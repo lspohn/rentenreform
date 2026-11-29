@@ -1,6 +1,6 @@
 # Rentenpaket im Abgleich
 
-Die Startseite zeigt drei Beispiele mit Kommissionsvorschlag, Referentenentwurf und Ausarbeitung des Bürgerbeitrags. Unter „Übersicht“ steht eine suchbare Tabelle mit stabilen ASK-IDs und Links zu den Detailkarten. Ein Punkt kann auf einen Änderungstext und auf eine offene Entscheidung verweisen. Die Module weisen den Bezug zur Kommission und die eigenen Festlegungen aus. Die Zuordnung wird im Datenstand pro Punkt gepflegt.
+Die Einführung zeigt den Zweck des Projekts und drei Beispiele. Die Prüfmatrix enthält eine suchbare Tabelle mit stabilen ASK-IDs und Links zu den Detailkarten. Finanzen, Formulierungen und Quellen haben eigene Seiten. Frühere Direktlinks von der Startseite werden zur passenden Seite weitergeleitet.
 
 ## Lokal bauen
 
@@ -10,7 +10,7 @@ Python 3.9 oder neuer genügt.
 python3 build.py
 ```
 
-Die öffentliche Vorschau liegt in `dist/index.html`. Die gebauten, datierten Ansichten liegen unter `dist/versionen/`. Im entpackten Originalpaket aktualisiert `python3 build.py --local` zusätzlich `../Pruefpunkte.html`. Dazu sucht der Build die zur Prüfsumme passenden PDFs in `../Quellen/` und verwendet, falls vorhanden, geprüfte lokale Textauszüge aus `.local/<Entwurfsstand>.json`.
+Die öffentliche Vorschau beginnt in `dist/index.html`. Die gebauten, datierten Ansichten liegen unter `dist/versionen/`. Im entpackten Originalpaket aktualisiert `python3 build.py --local` zusätzlich `../Pruefpunkte.html` und die zugehörigen Unterseiten. Dazu sucht der Build die zur Prüfsumme passenden PDFs in `../Quellen/` und verwendet, falls vorhanden, geprüfte lokale Textauszüge aus `.local/<Entwurfsstand>.json`.
 
 ## GitHub Pages einrichten
 
@@ -41,15 +41,17 @@ Das statische Szenario für 2031 verbindet die Mehr-Bruttorenten aus F-01 und ei
 
 Die Finanztabellen und das Bezugsjahr stehen im Block `finances` der Entwurfsdaten. Der Build verlangt die dazu passende PDF-Prüfsumme. `node --test test_finance_model.js` prüft Rechenweg und Einheiten.
 
+Das Paketszenario summiert eingegebene Jahresdifferenzen gegenüber dem Referentenentwurf pro Formulierungsvorschlag. Offene Eingaben bleiben sichtbar. Bundesmittel an die Rentenversicherung verschieben die Finanzierung zwischen den beiden Haushalten. Die Finanzseite erläutert die Annahmen, Datengrundlagen und Grenzen in der ausklappbaren Methodik.
+
 ### Kosten in Modellfällen
 
 Die beiden Rechenbeispiele vergleichen die Grundsicherung mit dem Rentenfreibetrag aus ARM19 und die Bruttorente mit den Abschlägen aus F-01. Bei der Jahresrechnung stehen Bedarf, Rentenbeginn und die eingegebene Zahl gleichartiger Fälle über zwölf Monate fest. Für eine Hochrechnung auf alle Betroffenen wären gemeinsame Daten zu Bedarf, Renten, Anspruch, Inanspruchnahme und Verhalten erforderlich. Der Betrag von 500 Mio. € aus dem ASK-Bericht dient als Quellenbenchmark für dessen 20-Prozent-Variante im damaligen Leistungsbestand.
 
 `node --test test_cost_model.js` prüft die Rechenregeln. Beim Wechsel des Referentenentwurfs die Modellannahmen und Fundstellen prüfen und danach `cost_examples_sha256` aktualisieren.
 
-### Umfang des Gesetzesvergleichs
+### Textvergleiche in den Formulierungen
 
-Die aktuelle Fassung zeigt vier geprüfte Vergleichsstellen. Die lokale Ansicht markiert die Änderungen am Wortlaut und kann das mitgelieferte Original jeweils daneben einblenden. Im Pages-Build werden längere Originalpassagen durch Kurzbeschreibungen mit Fundstellen ersetzt. Der Originalentwurf lässt sich über eine lokal ausgewählte Datei daneben öffnen. Die Änderungstexte und Konsequenzen stehen in den verknüpften Modulen.
+Vier Formulierungsmodule enthalten jeweils einen aufklappbaren Textvergleich. Die lokale Ansicht markiert die Änderungen am Wortlaut und kann das mitgelieferte Original daneben einblenden. Im Pages-Build werden längere Originalpassagen durch Kurzbeschreibungen mit Fundstellen ersetzt. Der Originalentwurf lässt sich über eine lokal ausgewählte Datei daneben öffnen.
 
 Für eine vollständige konsolidierte Bürgerfassung müssen die Änderungsbefehle als geprüfte Einfügungen, Ersetzungen und Streichungen am strukturierten Entwurf erfasst werden. Artikelnummern, Folgeänderungen und Inkrafttreten brauchen dabei eigene Prüfungen. Die HTML-Änderungsansicht und eine PDF-Lesefassung könnten aus derselben strukturierten Quelle erzeugt werden.
 

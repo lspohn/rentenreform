@@ -27,9 +27,16 @@ class MarkedDiffTests(unittest.TestCase):
 
 
 class DetailLinkTests(unittest.TestCase):
+    def test_home_preserves_legacy_card_and_finance_fragments(self):
+        pages, _ = assemble()
+        intro = pages[ROOT / 'dist' / 'index.html']
+        self.assertIn('"ASK-19.03": "pruefmatrix.html#ASK-19.03"', intro)
+        self.assertIn('"ergaenzungsrechnung": "finanzen.html#ergaenzungsrechnung"', intro)
+        self.assertNotIn('id="catalog-panel"', intro)
+
     def test_table_links_target_the_collapsible_card_content(self):
         pages, edition = assemble()
-        html = pages[ROOT / 'dist' / 'index.html']
+        html = pages[ROOT / 'dist' / 'pruefmatrix.html']
         for ref in edition.points:
             with self.subTest(point=ref):
                 self.assertIn(f'class="table-detail outline-button" href="#{ref}"', html)

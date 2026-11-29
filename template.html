@@ -6,7 +6,7 @@
 <meta name="description" content="Gesetzliche Prüfpunkte und konkrete Formulierungsvorschläge zum Ersten ASK-Umsetzungsgesetz.">
 <meta property="og:title" content="Rentenpaket im Abgleich">
 <meta property="og:description" content="Was der Referentenentwurf aus dem Gesamtpaket der Alterssicherungskommission übernimmt, was fehlt und wie der Gesetzestext präzisiert werden könnte.">
-<title>Rentenpaket im Abgleich</title>
+<title>{{PAGE_TITLE}}</title>
 <style>
   :root {
     color-scheme: light;
@@ -37,14 +37,16 @@
   button, input, select { color: inherit; font: inherit; }
   button, summary { cursor: pointer; }
   .wrap { width: min(1200px, calc(100% - 80px)); margin-inline: auto; }
-  .skip { position: absolute; inset: 12px auto auto 12px; clip-path: inset(100%); z-index: 2; padding: .65rem 1rem; background: white; }
+  .skip { position: absolute; inset: 12px auto auto 12px; clip-path: inset(100%); z-index: 6; padding: .65rem 1rem; background: white; }
   .skip:focus { clip-path: none; }
 
-  .top { background: var(--white); border-bottom: 1px solid var(--line); }
+  html { scroll-padding-top: calc(var(--header-height, 7rem) + .65rem); }
+  .top { position: sticky; top: 0; z-index: 5; background: var(--white); border-bottom: 1px solid var(--line); }
   .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem 1rem; min-height: 66px; padding-block: .65rem; }
-  .brand { font-weight: 720; }
+  .brand { color: var(--ink); font-weight: 720; text-decoration: none; }
   .top nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .9rem; }
   .top nav a { color: var(--ink); text-decoration: none; }
+  .top nav a[aria-current="page"] { font-weight: 750; text-decoration: underline; text-underline-offset: .28em; }
   .top nav a:hover { text-decoration: underline; }
   .hero {
     background-color: var(--dark);
@@ -72,7 +74,7 @@
   .track i { display: block; background: var(--bar); width: var(--width); height: 100%; border-radius: inherit; }
   .bar strong { text-align: right; font-variant-numeric: tabular-nums; }
 
-  .examples, .overview, .cost-section, .compare-section, .formulations, .catalog { padding-block: clamp(2rem, 5vw, 3.6rem); }
+  .examples, .overview, .cost-section, .formulations, .catalog { padding-block: clamp(2rem, 5vw, 3.6rem); }
   .section-title, .catalog h2, .sources h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 4vw, 2.85rem); line-height: 1.15; letter-spacing: -.035em; }
   .filters {
     display: grid; grid-template-columns: 1.15fr 1fr 1.05fr; gap: .8rem 1.15rem;
@@ -110,7 +112,7 @@
 
   .point { scroll-margin-top: .6rem; }
   .point:has(> :target) { box-shadow: inset 0 0 0 2px #43a387; }
-  .point-body[id], .module-info[id], .compare-layout[id] { scroll-margin-top: 4rem; }
+  .point-body[id], .module-info[id], .compare-layout[id] { scroll-margin-top: .5rem; }
   .point + .point { border-top: 1px solid var(--line); }
   .point:last-child { border-radius: 0 0 12px 12px; }
   .point > summary {
@@ -189,7 +191,7 @@
   .point-path p, .paths-list { font-size: .92rem; }
   .paths-list { margin: 0; padding-left: 1.22rem; }
   .paths-list li + li { margin-top: .2rem; }
-  .finance-section { padding-block: 0 clamp(2rem, 5vw, 3.6rem); }
+  .finance-section { padding-block: clamp(2rem, 5vw, 3.6rem) clamp(2rem, 5vw, 3.6rem); }
   .finance-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .8rem 1rem; margin-block: 1.4rem .75rem; }
   .finance-heading h3, .finance-scenario h3 { font-size: clamp(1.25rem, 2.6vw, 1.65rem); font-weight: 680; line-height: 1.2; }
   .finance-year select { min-width: 9rem; }
@@ -233,6 +235,11 @@
   .funding-federal i { background: #985b22; }
   .finance-rate { margin-top: .8rem; }
   .finance-error { margin-top: .75rem; color: #8a3126; }
+  .package-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .55rem; margin-block: .75rem; }
+  .package-results > div { padding: .7rem; border-radius: 8px; background: #edf4ef; }
+  .package-results output { font-weight: 720; }
+  #package-coverage, #package-import { margin-top: .65rem; }
+  .package-table input { width: 7rem; min-height: 2.4rem; }
   .cost-section { padding-top: 0; }
   .cost-form { margin-top: 1rem; }
   .cost-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
@@ -248,7 +255,6 @@
   .cost-method { margin-top: .8rem; }
   .cost-method > summary { color: var(--accent); font-weight: 650; }
   .cost-method p { margin-top: .45rem; }
-  .compare-section { background: #e7efea; border-block: 1px solid var(--line); }
   .compare-card { margin-top: .75rem; }
   .compare-card > summary strong, .module-card > summary strong { display: inline; }
   .compare-card[open] > summary, .module-card[open] > summary { border-bottom: 1px solid var(--line); }
@@ -334,403 +340,54 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#projekt">Zum Inhalt springen</a>
+<a class="skip" href="#seiteninhalt">Zum Inhalt springen</a>
 <header class="top">
   <div class="wrap">
-    <span class="brand">Rentenpaket im Abgleich</span>
+    <a class="brand" href="{{HOME_URL}}">Rentenpaket im Abgleich</a>
     <nav aria-label="Seitennavigation">
-      <a href="#projekt">Projekt</a>
-      <a href="#uebersicht">Übersicht</a>
-      <a href="#pruefpunkte">Prüfpunkte</a>
-      {{COST_NAV}}
-      <a href="#gesetzesvergleich">Gesetzesvergleich</a>
-      <a href="#quellen">Quellen und Versionen</a>
+      {{NAVIGATION}}
       {{IMPRINT_LINK}}
     </nav>
   </div>
 </header>
-<main>
-  <section class="hero" id="ueberblick" aria-labelledby="page-title">
-    <div class="wrap">
-      <p class="date">Erstes ASK-Umsetzungsgesetz · Referentenentwurf vom {{DRAFT_DATE}}</p>
-      <h1 id="page-title">Rentenpaket im Abgleich</h1>
-      <p class="lede">Was der Entwurf aus dem Gesamtpaket der Alterssicherungskommission übernimmt und was die ASK-Ergänzungsfassung vorschlägt.</p>
-    <p class="ai-notice">{{AI_NOTICE}}</p>
-      <div class="secondary-nav">
-        <a class="primary-link" href="#uebersicht">Zur Übersicht</a>
-        <a href="#einstieg">Beispiele ansehen</a>
-        <a href="#gesetzesvergleich">Zum Gesetzesvergleich</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="about wrap" id="projekt" aria-labelledby="about-title">
-    <h2 class="section-title" id="about-title">Was dieses Projekt untersucht</h2>
-    <p>Die Bundesregierung hat im September 2026 bekräftigt, dass sie die Empfehlungen der Alterssicherungskommission als Gesamtpaket umsetzen will.</p>
-    <p class="source-line">{{GOVERNMENT_SOURCE}}</p>
-    <p>Das Projekt zeigt, wo der Referentenentwurf dem Gesamtpaket folgt und welche Vorschläge offenbleiben. Die <strong>ASK-Ergänzungsfassung</strong> schlägt Regelungen für ausgewählte Lücken vor und präzisiert auslegungsbedürftige Stellen.</p>
-    <p>Eigene Texte, Daten und der Code sind als Gemeingut unter <a rel="license" href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a> freigegeben{{PROJECT_LINK}}.</p>
-  </section>
-
-  <section class="examples wrap" id="einstieg" aria-labelledby="examples-title">
-    <h2 class="section-title" id="examples-title">Was der Entwurf übernimmt und wo er abweicht</h2>
-    <div class="example-grid">{{EXAMPLES}}</div>
-  </section>
-
-  <section class="overview wrap" id="uebersicht" aria-labelledby="overview-title">
-    <h2 class="section-title" id="overview-title">Tabellarische Übersicht</h2>
-    <p class="section-intro">Die Tabelle zeigt den Stand im Entwurf. Jeder Prüfpunkt öffnet seine Detailkarte mit Fundstellen, Bewertung und Handlungsbedarf.</p>
-    <details class="catalog-panel" id="overview-panel">
-      <summary>Tabelle mit {{POINT_COUNT}} Prüfpunkten öffnen</summary>
-      <div class="catalog-content">
-        <div class="filters overview-controls" id="overview-controls" hidden>
-          <label class="filter-label" for="overview-search">Stichwort oder Prüf-ID
-            <input type="search" id="overview-search" placeholder="z. B. Abschläge oder ASK-09.01" autocomplete="off">
-          </label>
-          <label class="filter-label" for="overview-status">Status im Entwurf
-            <select id="overview-status"><option value="">Alle Status</option>{{STATUS_OPTIONS}}</select>
-          </label>
-        </div>
-        <div class="results" id="overview-results" hidden>
-          <p id="overview-count" role="status">{{POINT_COUNT}} Prüfpunkte</p>
-          <button type="button" id="overview-reset" class="reset" hidden>Filter zurücksetzen</button>
-        </div>
-        <p id="overview-empty" class="empty" hidden>Keine Prüfpunkte zu dieser Auswahl gefunden.</p>
-        <div class="overview-scroll">
-          <table class="overview-table" aria-labelledby="overview-title">
-            <thead><tr><th scope="col">Prüfpunkt</th><th scope="col">Stand im Entwurf</th></tr></thead>
-            {{OVERVIEW_ROWS}}
-          </table>
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <section class="catalog wrap" id="pruefpunkte" aria-labelledby="catalog-title">
-    <h2 id="catalog-title">Gesetzliche Prüfpunkte</h2>
-    <p class="note">{{POINT_COUNT}} gesetzlich relevante Prüfpunkte aus {{REC_COUNT}} Empfehlungen.</p>
-    <details class="catalog-panel" id="catalog-panel">
-      <summary>Prüfmatrix öffnen</summary>
-      <div class="catalog-content">
-        <details class="status-panel">
-          <summary>Statusverteilung ansehen</summary>
-          <div class="chart">
-            <h2>Prüfpunkte nach Status</h2>
-            <p id="chart-hint">Verteilung der angezeigten Prüfpunkte</p>
-            <div class="bars" role="group" aria-labelledby="chart-hint">{{BARS}}</div>
-          </div>
-        </details>
-    <div class="filters" id="filters" hidden>
-      <label class="filter-label" for="search">Stichwort oder Prüf-ID
-        <input type="search" id="search" placeholder="z. B. Grundsicherung oder ASK-19.01" autocomplete="off">
-      </label>
-      <label class="filter-label" for="status">Status des Prüfpunkts
-        <select id="status"><option value="">Alle Status</option>{{STATUS_OPTIONS}}</select>
-      </label>
-      <label class="filter-label" for="recommendation">Empfehlung
-        <select id="recommendation"><option value="">Alle Empfehlungen</option>{{REC_OPTIONS}}</select>
-      </label>
-    </div>
-    <noscript><p class="noscript">Mit JavaScript stehen zusätzlich Suche und Filter zur Verfügung.</p></noscript>
-    <div class="results">
-      <p id="result-count" role="status">{{POINT_COUNT}} Prüfpunkte in {{REC_COUNT}} Empfehlungen</p>
-      <button id="reset" class="reset" type="button" hidden>Filter zurücksetzen</button>
-    </div>
-    <p id="empty" class="empty" hidden>Keine Prüfpunkte zu dieser Auswahl gefunden.</p>
-    {{GROUPS}}
-      </div>
-    </details>
-  </section>
-
-  {{COST_PANEL}}
-
-  <section class="compare-section" id="gesetzesvergleich" aria-labelledby="compare-title" data-pdf-hash="{{DRAFT_HASH}}" data-local-draft="{{LOCAL_DRAFT}}">
-    <div class="wrap">
-      <h2 class="section-title" id="compare-title">Gesetzesvergleich</h2>
-      <p class="section-intro">Ausgewählte Stellen aus dem Referentenentwurf vom {{DRAFT_DATE}}. Streichungen sind durchgestrichen, Ergänzungen unterstrichen. Die Formulierungsmodule zeigen den vollständigen Vorschlag mit Folgeänderungen.</p>
-      {{PDF_PICKER}}
-      {{COMPARISONS}}
-    </div>
-  </section>
-
-  <section class="formulations wrap" id="formulierungen" aria-labelledby="formulations-title">
-    <h2 class="section-title" id="formulations-title">Formulierungen und offene Entscheidungen</h2>
-    {{REVIEW_SUMMARY}}
-    <details class="catalog-panel" id="formulation-panel">
-      <summary>Formulierungshilfe öffnen</summary>
-      <div class="catalog-content">{{MODULES}}</div>
-    </details>
-  </section>
-
-  <section class="sources" id="quellen" aria-labelledby="sources-title">
-    <div class="wrap">
-      <h2 id="sources-title">Quellen, Methode und Versionen</h2>
-      <div class="source-links">{{SOURCE_LINKS}}</div>
-      <p>ASK-Ergänzungsfassung {{VERSION}} vom {{DATE}} · Bearbeitungsstand des Referentenentwurfs {{DRAFT_TIMESTAMP}}.</p>
-      {{DRAFT_LOCATION}}
-      {{VERSIONS}}
-      <details class="method">
-        <summary>Prüfsumme des Referentenentwurfs</summary>
-        <p>SHA-256 <span class="hash">{{DRAFT_HASH}}</span></p>
-      </details>
-      <details class="method">
-        <summary>Prüfmethode und Einordnung</summary>
-        {{METHOD}}
-      </details>
-      <details class="method">
-        <summary>Bedeutung der Status</summary>
-        <dl>{{LEGEND}}</dl>
-      </details>
-    </div>
-  </section>
+<main id="seiteninhalt">
+{{CONTENT}}
 </main>
 {{IMPRINT}}
 {{FINANCE_DATA}}
 <script>
-  const search = document.querySelector('#search');
-  const status = document.querySelector('#status');
-  const recommendation = document.querySelector('#recommendation');
-  const resultCount = document.querySelector('#result-count');
-  const reset = document.querySelector('#reset');
-  const empty = document.querySelector('#empty');
-  const bars = Array.from(document.querySelectorAll('.bar'));
-  const catalog = document.querySelector('#catalog-panel');
-  const overview = document.querySelector('#overview-panel');
-  const overviewSearch = document.querySelector('#overview-search');
-  const overviewStatus = document.querySelector('#overview-status');
-  const overviewReset = document.querySelector('#overview-reset');
-  const overviewCount = document.querySelector('#overview-count');
-  const overviewEmpty = document.querySelector('#overview-empty');
+  (() => {
+    const header = document.querySelector('.top');
+    const measure = () => document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    measure();
+    if (window.ResizeObserver) new ResizeObserver(measure).observe(header);
 
-  function normalize(text) {
-    return text.toLocaleLowerCase('de').replace(/ß/g, 'ss')
-      .replace(/[‐‑‒–—−]/g, '-').normalize('NFD').replace(/\p{M}/gu, '');
-  }
-
-  const groups = Array.from(document.querySelectorAll('.group'), group => {
-    const title = group.querySelector('h3').textContent;
-    const points = Array.from(group.querySelectorAll('.point'), point => ({
-      point,
-      row: document.getElementById('zeile-' + point.querySelector('.point-body').id),
-      text: normalize(title + ' ' + point.textContent)
-    }));
-    return { group, points, rows: document.getElementById('tabelle-' + group.id) };
-  });
-
-  function searchTerms(value) {
-    return normalize(value).trim().split(/\s+/).filter(Boolean);
-  }
-
-  function matchesPoint(point, text, state, terms) {
-    return (!state || point.dataset.status === state) && terms.every(term => text.includes(term));
-  }
-
-  function updateResults() {
-    const terms = searchTerms(search.value);
-    let pointCount = 0;
-    let recommendationCount = 0;
-    for (const { group, points } of groups) {
-      let matchingPoints = 0;
-      for (const { point, text } of points) {
-        const visible = (!recommendation.value || group.id === recommendation.value)
-          && matchesPoint(point, text, status.value, terms);
-        point.hidden = !visible;
-        matchingPoints += Number(visible);
-      }
-      group.hidden = matchingPoints === 0;
-      group.querySelector('.group-count').textContent = matchingPoints + (matchingPoints === 1 ? ' Prüfpunkt' : ' Prüfpunkte');
-      pointCount += matchingPoints;
-      recommendationCount += Number(matchingPoints > 0);
-    }
-    const pointLabel = pointCount === 1 ? 'Prüfpunkt' : 'Prüfpunkte';
-    const recommendationLabel = recommendationCount === 1 ? 'Empfehlung' : 'Empfehlungen';
-    resultCount.textContent = `${pointCount} ${pointLabel} in ${recommendationCount} ${recommendationLabel}`;
-    reset.hidden = !(search.value || status.value || recommendation.value);
-    empty.hidden = pointCount !== 0;
-    for (const bar of bars) bar.setAttribute('aria-pressed', String(bar.dataset.status === status.value));
-  }
-
-  function clearFilters() {
-    search.value = '';
-    status.value = '';
-    recommendation.value = '';
-    updateResults();
-  }
-
-  function updateOverview() {
-    const terms = searchTerms(overviewSearch.value);
-    let count = 0;
-    for (const { points, rows } of groups) {
-      let groupCount = 0;
-      for (const { point, row, text } of points) {
-        const visible = matchesPoint(point, text, overviewStatus.value, terms);
-        row.hidden = !visible;
-        groupCount += Number(visible);
-      }
-      rows.hidden = groupCount === 0;
-      count += groupCount;
-    }
-    overviewCount.textContent = count + (count === 1 ? ' Prüfpunkt' : ' Prüfpunkte');
-    overviewEmpty.hidden = count !== 0;
-    overviewReset.hidden = !(overviewSearch.value || overviewStatus.value);
-  }
-
-  function clearOverview() {
-    overviewSearch.value = '';
-    overviewStatus.value = '';
-    updateOverview();
-  }
-
-  function fragmentTarget(hash) {
-    try {
-      return document.getElementById(decodeURIComponent(hash.slice(1)));
-    } catch {
-      return null;
-    }
-  }
-
-  function revealLink(hash) {
-    const anchor = fragmentTarget(hash);
-    if (!anchor) return;
-    const target = anchor.closest('.point, .module-card, .compare-card') || anchor;
-    if (target.id === 'pruefpunkte') catalog.open = true;
-    if (target.id === 'uebersicht') overview.open = true;
-    if (target.matches('tr[id^="zeile-"]') && target.hidden) clearOverview();
-    if (target.matches('.point, .group') && (target.hidden || target.closest('.group').hidden)) clearFilters();
-
-    if (!target.matches('.point, .group, .module-card, .compare-card, tr[id^="zeile-"]')) return;
-    for (let parent = target; parent; parent = parent.parentElement) {
-      if (parent.matches('details')) parent.open = true;
-    }
-    target.scrollIntoView({ block: 'start' });
-    target.querySelector('summary, h3, .table-detail')?.focus({ preventScroll: true });
-  }
-
-  overviewSearch.addEventListener('input', updateOverview);
-  overviewStatus.addEventListener('change', updateOverview);
-  overviewReset.addEventListener('click', () => {
-    clearOverview();
-    overviewSearch.focus();
-  });
-  document.querySelector('#overview-controls').hidden = false;
-  document.querySelector('#overview-results').hidden = false;
-
-  search.addEventListener('input', updateResults);
-  status.addEventListener('change', updateResults);
-  recommendation.addEventListener('change', updateResults);
-  reset.addEventListener('click', () => {
-    clearFilters();
-    search.focus();
-  });
-
-  for (const bar of bars) {
-    bar.disabled = false;
-    bar.addEventListener('click', () => {
-      status.value = status.value === bar.dataset.status ? '' : bar.dataset.status;
-      updateResults();
-      document.querySelector('#pruefpunkte').scrollIntoView({ block: 'start' });
-      status.focus();
-    });
-  }
-  document.querySelector('#filters').hidden = false;
-  document.querySelector('#chart-hint').textContent = 'Balken auswählen, um die Liste zu filtern';
-
-  document.addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.altKey
-        || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    const link = event.target.closest('a[href^="#"]');
-    if (!link) return;
-    if (link.matches('.table-detail')) {
+    const routes = {{LEGACY_ROUTES}};
+    function followFragment() {
+      let id;
       try {
-        history.replaceState(history.state, '', '#' + link.closest('tr').id);
+        id = decodeURIComponent(location.hash.slice(1));
       } catch {
-        // Restricted previews may block history updates while allowing fragment links.
+        return;
       }
-    }
-    revealLink(link.hash);
-  });
-  window.addEventListener('hashchange', () => revealLink(location.hash));
-  window.addEventListener('pageshow', () => revealLink(location.hash));
-
-  const comparison = document.querySelector('#gesetzesvergleich');
-  const pdfInput = document.querySelector('#source-pdf');
-  const pdfButtons = [...document.querySelectorAll('.pdf-toggle')];
-  const fileStatus = document.querySelector('#pdf-status');
-  const pdfPanes = [...document.querySelectorAll('.pdf-pane')];
-  const localDraft = comparison.dataset.localDraft;
-  let pdfUrl = localDraft;
-
-  function resetPanes() {
-    for (const pane of pdfPanes) {
-      pane.hidden = true;
-      pane.replaceChildren();
-    }
-    for (const button of pdfButtons) {
-      button.setAttribute('aria-expanded', 'false');
-      button.textContent = 'PDF daneben öffnen';
-    }
-  }
-
-  if (pdfInput) {
-    document.querySelector('.document-picker').hidden = false;
-    if (!window.crypto?.subtle) {
-      fileStatus.textContent = 'Die PDF-Datei kann in einem sicheren Browserkontext geöffnet werden.';
-      pdfInput.disabled = true;
-    }
-    pdfInput.addEventListener('change', async () => {
-      const file = pdfInput.files[0];
-      if (!file) return;
-      pdfInput.disabled = true;
-      fileStatus.textContent = 'Prüfsumme wird verglichen …';
-      try {
-        const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-        const sha = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-        if (sha !== comparison.dataset.pdfHash) {
-          fileStatus.textContent = 'Diese Datei passt nicht zum Bearbeitungsstand dieser Seite. Bitte die verlinkte Entwurfsfassung auswählen.';
-          return;
-        }
-        resetPanes();
-        if (pdfUrl.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
-        pdfUrl = URL.createObjectURL(new Blob([file], { type: 'application/pdf' }));
-        for (const button of pdfButtons) button.hidden = false;
-        fileStatus.textContent = 'Entwurfsfassung bestätigt. Die PDF kann jetzt bei jeder Vergleichsstelle geöffnet werden.';
-      } catch {
-        fileStatus.textContent = 'Die Datei konnte nicht gelesen werden.';
-      } finally {
-        pdfInput.value = '';
-        pdfInput.disabled = false;
+      const target = document.getElementById(id);
+      if (!target) {
+        if (Object.hasOwn(routes, id)) location.replace(routes[id]);
+        return;
       }
-    });
-  }
-
-  for (const button of pdfButtons) {
-    button.hidden = !pdfUrl;
-    button.addEventListener('click', () => {
-      const pane = document.getElementById(button.getAttribute('aria-controls'));
-      const wasOpen = !pane.hidden;
-      resetPanes();
-      if (wasOpen) return;
-      const viewer = document.createElement('iframe');
-      viewer.title = 'Referentenentwurf, PDF-Seite ' + button.dataset.page;
-      viewer.src = pdfUrl + '#page=' + button.dataset.page + '&navpanes=0';
-      pane.replaceChildren(viewer);
-      pane.hidden = false;
-      button.setAttribute('aria-expanded', 'true');
-      button.textContent = 'PDF-Ansicht schließen';
-    });
-  }
-  for (const toggle of document.querySelectorAll('.diff-toggle')) {
-    toggle.parentElement.parentElement.hidden = false;
-    toggle.addEventListener('change', () => {
-      const diff = document.getElementById(toggle.getAttribute('aria-controls'));
-      diff.querySelector('.marked').hidden = !toggle.checked;
-      diff.querySelector('.clean').hidden = toggle.checked;
-    });
-  }
-  updateResults();
-  updateOverview();
-  revealLink(location.hash);
-  {{COST_SCRIPTS}}
+      const detail = target.closest('.module-card, .compare-card');
+      if (!detail) return;
+      for (let element = detail; element; element = element.parentElement) {
+        if (element.matches('details')) element.open = true;
+      }
+      detail.scrollIntoView({ block: 'start' });
+      detail.querySelector('summary')?.focus({ preventScroll: true });
+    }
+    window.addEventListener('hashchange', followFragment);
+    window.addEventListener('pageshow', followFragment);
+    followFragment();
+  })();
+  {{PAGE_SCRIPT}}
 </script>
 </body>
 </html>

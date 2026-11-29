@@ -16,6 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 TEMPLATE = (ROOT / 'template.html').read_text(encoding='utf-8')
+SECTIONS = ROOT / 'seiten'
 STYLES = {
     'Vollständig umgesetzt': ('#83dfae', '#e0f3e8', '#17563c'),
     'Materiell gleichwertig umgesetzt': ('#86ded7', '#d9f4ef', '#145955'),
@@ -334,10 +335,7 @@ class Edition:
           <span>{escape(label)}</span><span class="track" aria-hidden="true"><i></i></span><strong>{count}</strong>
         </button>'''
 
-    def comparisons_html(self):
-        return ''.join(self.comparison_html(case, index == 0) for index, case in enumerate(self.comparisons.values()))
-
-    def comparison_html(self, case, open_initially):
+    def comparison_html(self, case):
         ref = case['id']
         proposal = case['proposal']
         before = self.excerpts.get(ref, case.get('baseline'))
@@ -356,10 +354,9 @@ class Edition:
         old_label = 'Ausgangstext' if before is not None else 'Ausgangslage im Entwurf'
         old_text = escape(before or case['summary'])
         point = f'<a href="#{case["point"]}">Zum Prüfpunkt {case["point"]}</a>' if case.get('point') else ''
-        opened = ' open' if open_initially else ''
         page = case['page']
         return f'''
-        <details class="compare-card"{opened}>
+        <details class="compare-card">
           <summary><strong>{escape(case['title'])}</strong></summary>
           <div class="compare-layout" id="{ref}">
             <div class="compare-body">
@@ -371,7 +368,6 @@ class Edition:
               <div class="compare-actions">
                 {pdf_link(self.draft, f'Referentenentwurf, S. {page} (PDF)', page)}
                 <button type="button" class="outline-button pdf-toggle" data-page="{page}" aria-controls="{ref}-pdf" aria-expanded="false" hidden>PDF daneben öffnen</button>
-                <a href="#{case['module']}">Vollständiges Modul {case['module']}</a>
                 {point}
               </div>
             </div>
@@ -392,8 +388,8 @@ class Edition:
             ref = entry['id']
             is_module = ref in self.modules
             back = [q['id'] for q in self.points.values() if ref in q['modules' if is_module else 'decisions']]
-            cases = [case['id'] for case in self.comparisons.values() if case['module'] == ref]
-            related = ' '.join([*(f'<a href="#{q}">{q}</a>' for q in back), *(f'<a href="#{case}">Zum Gesetzesvergleich</a>' for case in cases)])
+            cases = [case for case in self.comparisons.values() if case['module'] == ref]
+            related = ' '.join(f'<a href="#{q}">{q}</a>' for q in back)
             if is_module:
                 anchors = ' · '.join(escape(value) for value in list_of(entry['anchors']))
                 body = f'<p class="compare-label">{anchors}</p><p>{escape(entry["status"])}</p>'
@@ -409,7 +405,8 @@ class Edition:
                 body = '<dl>' + self.text_field('Entscheidungsbedarf', entry['text'])
                 fields = [('source','Quellenhinweise')]
             body += ''.join(self.text_field(label, entry.get(key)) for key, label in fields)
-            body += (field('Verknüpfte Prüfpunkte und Vergleiche', related) if related else '') + '</dl>'
+            body += (field('Verknüpfte Prüfpunkte', related) if related else '') + '</dl>'
+            body += ''.join(self.comparison_html(case) for case in cases)
             entries.append(f'<details class="module-card"><summary><span class="code">{ref}</span> · {escape(entry["title"])}</summary><div class="module-info" id="{ref}">{body}</div></details>')
         entries.append(f'<details class="module-card"><summary>Gemeinsame Nummerierung und Inkrafttreten</summary><div class="module-info" id="integration"><p class="long-text">{escape(self.data["integration"])}</p></div></details>')
         return ''.join(entries)
@@ -462,12 +459,27 @@ class Edition:
         )
         rows_by_year = {row['year']: row for row in rows}
         differences = data['spending_differences']
+        financial_fields = {
+            'pensions': 'GRV-Ausgaben',
+            'contributions': 'GRV-Beiträge',
+            'transfer': 'Bundesmittel an die GRV',
+            'federal': 'Übrige Bundesausgaben netto',
+            'regional': 'Länder und Kommunen netto',
+        }
+        module_rows = []
+        for ref, module in self.modules.items():
+            cells = ''.join(
+                f'<td><input type="number" step="any" data-field="{key}" aria-label="{label}, {ref}, Millionen Euro"></td>'
+                for key, label in financial_fields.items()
+            )
+            module_rows.append(f'<tr data-module="{ref}"><th scope="row"><a href="#{ref}">{ref} · {escape(module["title"])}</a></th>{cells}</tr>')
         values = {
             'YEAR_OPTIONS': ''.join(f'<option value="{y}"{" selected" if y == year else ""}>{y}</option>' for y in years),
             'FINANCE_ROWS': table,
             'SPENDING_FOREWORD': ' / '.join(number(rows_by_year[d['year']]['pensionDraft']) for d in differences),
             'SPENDING_JUSTIFICATION': ' / '.join(number(d['justification']) for d in differences),
             'SCENARIO_YEAR': str(year),
+            'PACKAGE_ROWS': ''.join(module_rows),
             'DEFAULT_CASES': str(data['scenario_defaults']['cases']),
             'DEFAULT_MONTHLY': str(data['scenario_defaults']['extraMonthly']),
             'DEFAULT_BASIC': str(data['scenario_defaults']['basicSecurity']),
@@ -487,7 +499,7 @@ class Edition:
         payload = json.dumps({'series': payload_rows, 'scenarioYear': year}, allow_nan=False)
         return html, f'<script type="application/json" id="finance-data">{payload}</script>'
 
-    def render(self, version_links=''):
+    def render_pages(self, home_file='index.html', version_links=''):
         source_links = pdf_link(self.report, 'ASK-Abschlussbericht (PDF)') + pdf_link(self.draft, 'Referentenentwurf (PDF)')
         if self.sources.get('factsheet_url'):
             source_links += pdf_link(self.sources['factsheet_url'], 'BMAS-Faktenpapier (PDF)')
@@ -522,14 +534,6 @@ class Edition:
                 <input type="file" id="source-pdf" accept="application/pdf,.pdf">
                 <p id="pdf-status" role="status"></p></div>
               </details>''',
-            'COMPARISONS': self.comparisons_html(),
-            'COST_NAV': '<a href="#kosten">Finanzen</a>' if finance else '<a href="#kosten-einzelfaelle">Kosten</a>' if costs else '',
-            'COST_PANEL': finance + costs,
-            'FINANCE_DATA': finance_data,
-            'COST_SCRIPTS': '\n'.join((ROOT / name).read_text(encoding='utf-8') for name in (
-                *(('finance_model.js', 'finance_view.js') if finance else ()),
-                *(('cost_model.js', 'cost_view.js') if costs else ()),
-            )),
             'DRAFT_LOCATION': f'<p class="section-intro">PDF-Bezugsfassung über {escape(draft_location)}.</p>' if draft_location else '',
             'MODULES': self.entries_html(),
             'SOURCE_LINKS': source_links,
@@ -552,7 +556,58 @@ class Edition:
                 <p>Prüfpunkt und Änderungstext sind dort verknüpft, wo das Modul die konkrete Anforderung aufgreift. Ein Modul kann mehrere Prüfpunkte betreffen oder nur einen Teil eines Prüfpunkts abdecken. Offene Entscheidungen haben eigene Verweise. Die Verteilung zeigt die Anzahl der angezeigten Prüfpunkte je Status.</p>''',
             'LEGEND': ''.join(f'<dt>{escape(label)}</dt><dd>{escape(note)}</dd>' for label, note in self.data['status_legend'].items()),
         }
-        return re.sub(r'\{\{([A-Z_]+)\}\}', lambda match: values[match[1]], TEMPLATE)
+        def render(text):
+            return re.sub(r'\{\{([A-Z_]+)\}\}', lambda match: values[match[1]], text)
+
+        sections = {
+            home_file: ('Einführung', 'einfuehrung.html', None),
+            'pruefmatrix.html': ('Prüfmatrix', 'pruefmatrix.html', 'pruefmatrix.js'),
+            'finanzen.html': ('Finanzen', None, None),
+            'formulierungen.html': ('Formulierungen', 'formulierungen.html', 'formulierungen.js'),
+            'quellen.html': ('Quellen', 'quellen.html', None),
+        }
+        if not (finance or costs):
+            del sections['finanzen.html']
+        pages = {}
+        for file, (label, section, script) in sections.items():
+            navigation = ''.join(
+                f'<a href="{link}"{current}>{name}</a>'
+                for link, (name, _, _) in sections.items()
+                for current in [' aria-current="page"' if file == link else '']
+            )
+            content = render((SECTIONS / section).read_text(encoding='utf-8')) if section else finance + costs
+            page_script = (SECTIONS / script).read_text(encoding='utf-8') if script else ''
+            if file == 'finanzen.html':
+                scripts = (
+                    *(('finance_model.js', 'finance_view.js') if finance else ()),
+                    *(('cost_model.js', 'cost_view.js') if costs else ()),
+                )
+                page_script = '\n'.join((ROOT / name).read_text(encoding='utf-8') for name in scripts)
+            values.update(
+                PAGE_TITLE=f'{label} · Rentenpaket im Abgleich',
+                HOME_URL=home_file,
+                NAVIGATION=navigation,
+                CONTENT=content,
+                PAGE_SCRIPT=page_script,
+                FINANCE_DATA=finance_data if file == 'finanzen.html' else '',
+                LEGACY_ROUTES='{{LEGACY_ROUTES}}',
+            )
+            pages[file] = render(TEMPLATE)
+
+        anchors = {file: Markup(html).ids for file, html in pages.items()}
+        routes = {ref: f'{file}#{ref}' for file, ids in anchors.items() for ref in ids}
+        routes['gesetzesvergleich'] = 'formulierungen.html#formulierungen'
+        for file, html in pages.items():
+            pages[file] = re.sub(
+                r'\bhref="#([^"]+)"',
+                lambda match: f'href="{routes[match[1]]}"' if match[1] not in anchors[file] and match[1] in routes else match[0],
+                html,
+            ).replace(
+                '{{LEGACY_ROUTES}}',
+                json.dumps({ref: target for ref, target in routes.items() if ref not in anchors[file]}, sort_keys=True)
+                if file == home_file else '{}',
+            )
+        return pages
 
 
 class Markup(HTMLParser):
@@ -572,8 +627,9 @@ class Markup(HTMLParser):
 
 
 def verify_pages(pages, base, public):
+    markup_by_page = {file: Markup(html) for file, html in pages.items()}
     for file, html in pages.items():
-        markup = Markup(html)
+        markup = markup_by_page[file]
         for link in markup.anchors:
             parts = urlsplit(link)
             if parts.scheme == 'https':
@@ -585,6 +641,8 @@ def verify_pages(pages, base, public):
                 target = (file.parent / unquote(parts.path)).resolve()
                 require(target in pages or (not public and target.is_file()), f'Fehlendes Linkziel in {file}: {link}')
                 require(not public or target.suffix == '.html', f'Nicht freigegebener Dateityp im Build: {link}')
+                if parts.fragment and target in markup_by_page:
+                    require(unquote(parts.fragment) in markup_by_page[target].ids, f'Fehlender Anker in {file}: {link}')
         require(file.is_relative_to(base), f'Build-Pfad außerhalb des Ausgabeordners: {file}')
 
 
@@ -607,7 +665,7 @@ def assemble():
         versions = title + unordered(links, 'version-list')
         if active is not latest:
             versions += f'<p><a href="{prefix}index.html">Zur aktuellen Fassung</a></p>'
-        pages[path] = active.render(versions)
+        pages.update({path.parent / name: html for name, html in active.render_pages(version_links=versions).items()})
     verify_pages(pages, out, public=True)
     return pages, latest
 
@@ -620,8 +678,7 @@ def main():
     if args.local:
         package = ROOT.parent
         latest.use_local_files(package)
-        file = package / 'Pruefpunkte.html'
-        local_pages = {file: latest.render()}
+        local_pages = {package / name: html for name, html in latest.render_pages(home_file='Pruefpunkte.html').items()}
         verify_pages(local_pages, package, public=False)
         pages.update(local_pages)
     for path, html in pages.items():

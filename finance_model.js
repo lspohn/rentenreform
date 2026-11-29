@@ -67,7 +67,29 @@ const askFinance = (() => {
     };
   }
 
-  return { fundingScenario };
+  function packageScenario(rows) {
+    const sums = { pensions: 0, contributions: 0, transfer: 0, federal: 0, regional: 0 };
+    const fields = Object.keys(sums);
+    let complete = 0;
+    let entered = 0;
+    for (const row of rows) {
+      const known = fields.filter(field => Number.isFinite(row[field]));
+      for (const field of known) sums[field] += row[field];
+      complete += Number(known.length === fields.length);
+      entered += known.length;
+    }
+    const gap = sums.pensions - sums.contributions - sums.transfer;
+    const federal = sums.federal + sums.transfer;
+    return {
+      complete, entered,
+      pensions: sums.pensions,
+      contributions: sums.contributions,
+      gap, federal, regional: sums.regional,
+      total: gap + federal + sums.regional,
+    };
+  }
+
+  return { fundingScenario, packageScenario };
 })();
 
 if (typeof module !== 'undefined') {
