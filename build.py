@@ -493,6 +493,7 @@ class Edition:
         draft_location = self.sources.get('draft_location')
         imprint = os.environ.get('PAGES_IMPRESSUM', '').strip()
         imprint_address = '<br>'.join(escape(line) for line in imprint.splitlines())
+        ai_notice = 'Die Analysen, Texte und Formulierungsvorschläge des Projekts wurden mit generativer KI erstellt und bearbeitet.'
         values = {
             'DATE': german_date(self.publication_date),
             'VERSION': escape(self.data['version']),
@@ -528,8 +529,17 @@ class Edition:
             'SOURCE_LINKS': source_links,
             'GOVERNMENT_SOURCE': pdf_link(self.sources['government_package_url'], 'Antwort der Bundesregierung, S. 2', 2),
             'PROJECT_LINK': project_link(),
+            'AI_NOTICE': ai_notice,
             'IMPRINT_LINK': '<a href="#impressum">Impressum</a>' if imprint else '',
-            'IMPRINT': f'<footer class="sources" id="impressum"><div class="wrap"><h2>Impressum</h2><address>{imprint_address}</address></div></footer>' if imprint else '',
+            'IMPRINT': f'''
+              <footer class="sources" id="impressum">
+                <div class="wrap">
+                  <h2>Impressum</h2>
+                  <address>{imprint_address}</address>
+                  <h3>KI-Transparenz</h3>
+                  <p>{ai_notice} Amtliche Quellen sind als solche verlinkt.</p>
+                </div>
+              </footer>''' if imprint else '',
             'REVIEW_SUMMARY': f'<p class="review-summary">{escape(self.data["review_summary"])}</p>' if self.data.get('review_summary') else '',
             'VERSIONS': version_links,
             'METHOD': '''<p>Die Ansicht konzentriert sich auf Anforderungen mit Bezug zu einer Regelung, gesetzlichen Berichtspflicht oder konkreten gesetzlichen Alternative. Die Status stammen aus der Umsetzungsmatrix des Bürgerbeitrags. Das Gesamturteil bezieht sich auf die jeweilige Empfehlung in der vollständigen Matrix.</p>
